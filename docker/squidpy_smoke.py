@@ -17,10 +17,10 @@ def identity() -> None:
                    "matplotlib","networkx","numba","numpy","pandas","scanpy","scipy",
                    "skimage","sklearn","spatialdata","spatialdata_plot","spatialleiden",
                    "squidpy","statsmodels","tifffile","xarray","zarr","numba_progress",
-                   "mahotas","centrosome._lapjv","cp_measure.featurizer"):
+                   "mahotas","centrosome._lapjv","cp_measure.featurizer","jax","optax","scanpy_v1_plotting"):
         import_module(module)
     import squidpy
-    assert squidpy.__version__ == metadata.version("squidpy") == "1.8.4"
+    assert squidpy.__version__ == metadata.version("squidpy") == "1.8.5"
     assert metadata.version("omnipath") == "1.0.12"
     assert metadata.version("centrosome") == "1.3.4+taffish.1"
     assert metadata.version("Pillow") == "13.0.0"
@@ -35,7 +35,7 @@ def identity() -> None:
         assert "napari-spatialdata" in str(exc)
     else:
         raise AssertionError("unexpected interactive module")
-    print("squidpy=1.8.4")
+    print("squidpy=1.8.5")
 
 
 def graph(outdir: Path) -> None:
@@ -103,6 +103,19 @@ def graph(outdir: Path) -> None:
         f"scanpy\t{metadata.version('scanpy')}\n"
         f"spatialleiden\t{metadata.version('spatialleiden')}\n"
     )
+    # Match a synthetic translation exactly, then exercise a tiny CPU STalign
+    # fit. A finite array of the right shape is an interface check only.
+    from squidpy.experimental.tl import align_landmarks, apply_affine, stalign_align_obs
+
+    query = adata.copy()
+    query.obsm["spatial"] = coords + np.array([0.5, -0.5])
+    transform = align_landmarks(coords, query.obsm["spatial"])
+    np.testing.assert_allclose(apply_affine(transform, query.obsm["spatial"]), coords, atol=1e-6)
+    fit = stalign_align_obs(adata, query, dx=0.5, blur=1.0, a=1.0, expand=1.0, nt=1, niter=1, epV=1.0)
+    aligned = fit.transform(query, inplace=False)
+    assert aligned.shape == coords.shape and np.isfinite(aligned).all()
+    assert "spatial_aligned" not in query.obsm
+    np.savetxt(outdir / "aligned.tsv", aligned, delimiter="\t")
     print("graph=ok")
 
 

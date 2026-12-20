@@ -16,7 +16,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from squidpy_store import (Directory, Interrupted, blocked_signals, canonical, check_directory,
                           durable_mode, inode, interrupt, obtain, promote, require)
 
-VERSION = "1.8.4-r1"
+VERSION = "1.8.5-r1"
 CATALOG_SHA = "24675c06910cb9f4cfd8549fa31311f1d05c5a61fe9f32f4dc6c0ac8d531ba4d"
 RECIPE = "taffish.squidpy.resource.v1"
 MANIFEST = "taffish.squidpy.member.v1"

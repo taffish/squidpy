@@ -1,18 +1,35 @@
-squidpy 1.8.4-r1
+squidpy 1.8.5-r1
 
 Quick start:
   taf-squidpy python analysis.py
   taf-squidpy python "'scripts/spatial analysis.py'"
   taf-squidpy python -c '"import squidpy as sq; print(sq.__version__)"'
   taf-squidpy -- --help
-  The default command is Python, not a squidpy executable. Pass literal inner
-  quotes around paths containing spaces in automatic command mode.
+  Python 3.13 runs your code. Quote each word with spaces twice as above.
+  Use scripts for multiline code. Keep site initialization on for Squidpy.
+  Wrapper history can record arguments. Keep credentials out of command lines.
+
+Try a synthetic example in a new output directory:
+  taf-squidpy python /opt/squidpy/share/testdata/squidpy_smoke.py graph example
+  Check example/squidpy_graph.h5ad, moran.tsv and aligned.tsv. Other modes:
+  ligrec writes local interaction tables, image writes a TIFF, PNG and Zarr
+  store, and features writes features.h5ad plus grayscale TIFF checks.
+  The two-region graph PNG has overlapping colorbar labels. Read the values
+  in adata.uns["region_nhood_enrichment"]["zscore"]. Redraw in your script:
+  sq.pl.nhood_enrichment(adata, cluster_key="region", figsize=(5, 4))
+  plt.savefig("new-graph.png", bbox_inches="tight")
+  A higher DPI alone leaves the scale crowded. Use a new file.
+  Change the directory for each run. A failed run can leave partial results.
 
 Inputs and outputs:
   Read local H5AD, TIFF or SpatialData/Zarr files from your working directory.
   Graph methods usually need adata.obsm["spatial"]; image feature extraction
   needs aligned images and labels. Your script chooses output paths for H5AD,
   Zarr, tables or plots; allow writable scratch space for large images.
+  Scripts may overwrite existing files. Choose new paths and inspect outputs.
+  sq.experimental.tl.align_landmarks fits paired coordinates. CPU STalign
+  uses JAX. Check the scale of per-cell intensity features when upgrading.
+  This image retains the centrosome grayscale adapter for Pillow 13.
   Save PNG/SVG/PDF via Matplotlib. To explore SpatialData interactively,
   use the separate taf-spatialdata spatialdata-gui command.
 
@@ -49,7 +66,13 @@ Use offline:
   fetch list, supply --source-dir and --rights-file with authorized local files.
   For sq.gr.ligrec, pass interactions= with source/target columns in a local
   DataFrame. No live OmniPath table is selected for you. For a reusable table:
-  taf-squidpy squidpy-data pin-table --help
+  Use the following local example with a synthetic table and rights notice.
+  Choose a new tiny.json path. Redirection can overwrite a file even on error.
+  taf-squidpy squidpy-data pin-table --id tiny --file interactions.tsv --url https://example.invalid/immutable/interactions.tsv --rights-file NOTICE.txt > tiny.json
+  Check success and the recipe. Put the same table in inputs/interactions.tsv.
+  With the install bind and discovery off, run:
+  taf-squidpy squidpy-data install --table-recipe tiny.json --source-dir inputs
+  Verify before use. The example.invalid address is for offline import only.
   See README for table recipes and explicitly enabled private online caches.
 
 Help:
